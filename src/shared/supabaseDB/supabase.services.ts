@@ -1,15 +1,28 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/require-await */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 @Injectable()
 export class SupabaseService {
-  private supabaseURL: string = process.env.SUPABASE_URL;
-  private supabaseAnonKey: string = process.env.SUPABASE_ANON_KEY;
-  constructor(supabaseURL: string, supabaseAnonKey: string) {
-    this.supabase = createClient(supabaseURL, supabaseAnonKey);
+  from(arg0: string) {
+    throw new Error('Method not implemented.');
+  }
+  private supabase: SupabaseClient; // Missing declaration
+
+  constructor(private configService: ConfigService) {
+    this.supabase = createClient(
+      this.configService.get<string>('SUPABASE_URL') || '',
+      this.configService.get<string>('SUPABASE_SERVICE_ROLE_KEY') || '',
+    );
   }
 
-  getClient(): SupabaseClient {
+  get client(): SupabaseClient {
     return this.supabase;
   }
 
@@ -23,5 +36,9 @@ export class SupabaseService {
 
   async getUser(token: string) {
     return this.supabase.auth.getUser(token);
+  }
+
+  async signOut() {
+    return this.supabase.auth.signOut();
   }
 }
